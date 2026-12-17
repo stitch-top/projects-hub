@@ -1,0 +1,7 @@
+@echo off
+REM Copy this file to local-env.bat in the same folder, then uncomment/edit
+REM only the lines you need. local-env.bat is git-ignored (machine-specific).
+REM start-platform.bat loads it automatically before checking python/npm.
+
+REM set "PYTHON_EXE=C:\Path\To\python.exe"
+REM set "NPM_CMD=C:\Path\To\npm.cmd"

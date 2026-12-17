@@ -1,0 +1,42 @@
+# ===== 系统与编辑器 =====
+.DS_Store
+Thumbs.db
+*.swp
+*.tmp
+.idea/
+.vscode/
+
+# ===== 密钥与本地配置（务必不入库）=====
+.env
+.env.*
+!.env.example
+*.log
+**/local-env.bat
+
+# ===== Python / Django =====
+__pycache__/
+*.py[cod]
+*.pyo
+*.egg-info/
+.venv/
+venv/
+db.sqlite3
+*.sqlite3
+**/staticfiles/
+**/media/avatars/
+
+# ===== Node / Vue / Vite =====
+node_modules/
+dist/
+.vite/
+npm-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# ===== 数据文件与大文件（个人数据、备份、压缩包）=====
+*.db
+*.zip
+*.7z
+*.rar
+*.tar
+*.gz

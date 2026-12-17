@@ -1,0 +1,175 @@
+* { box-sizing: border-box; }
+html, body, #app { margin: 0; padding: 0; height: 100%; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Microsoft YaHei', sans-serif;
+  background: #f0f2f5;
+  color: #1f2d3d;
+}
+
+/* 尺寸变量：默认按普通横屏；竖屏大屏（1080×1920 viewport）下由媒体查询覆盖放大 */
+:root {
+  --chart-h: 340px;
+  --chart-h-sm: 300px;
+  --table-max-h: 460px;
+  --card-pad: 18px;
+  --card-gap: 16px;
+  --title-size: 18px;
+  --stat-value: 26px;
+  --stat-label: 13px;
+  --main-pad: 18px;
+  --cell-font: 14px;
+  --ctrl-gap: 12px;
+}
+
+.page-card { background: #fff; border-radius: 10px; padding: var(--card-pad); margin-bottom: var(--card-gap); }
+.page-title { font-size: var(--title-size); font-weight: 600; margin: 0 0 var(--card-gap); }
+.stat-card { background: #fff; border-radius: 10px; padding: var(--card-pad) calc(var(--card-pad) + 2px); box-shadow: 0 1px 4px rgba(0,0,0,.04); }
+.stat-card .label { font-size: var(--stat-label); color: #8492a6; }
+.stat-card .value { font-size: var(--stat-value); font-weight: 700; margin-top: 8px; }
+.value.income { color: #d93025; }
+.value.expense { color: #0f9d58; }
+.chart-box { width: 100%; height: var(--chart-h); }
+.filter-bar { display: flex; flex-wrap: wrap; gap: var(--ctrl-gap); align-items: center; margin-bottom: 14px; }
+/* 筛选栏按钮/文字统一间距：清除 el-button 默认 margin，间距全部交给 gap */
+.filter-bar .el-button + .el-button,
+.filter-bar .el-button + .el-input,
+.filter-bar .el-input + .el-button,
+.batch-bar .el-button + .el-button { margin-left: 0; }
+.filter-bar .el-button, .batch-bar .el-button { margin-left: 0; }
+/* 日期查询控件宽度贴合日期文本：用 em 随字号自适应，避免固定 px 过宽或被 flex 拉伸 */
+.date-auto.el-date-editor { width: auto !important; flex: 0 0 auto; }
+.date-auto.el-range-editor.el-input__wrapper { width: 15.5em !important; padding: 1px 4px; }
+.date-auto .el-range-input { width: 6em; flex: 0 0 6em; text-align: center; font-size: inherit; }
+.date-auto .el-range-separator { padding: 0 1px; min-width: 1em; }
+.date-auto.el-date-editor:not(.el-range-editor) .el-input__wrapper { width: 10em !important; }
+.money { font-variant-numeric: tabular-nums; }
+.login-page { height: 100vh; display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, #2f9e6f 0%, #1d6f4d 100%); }
+.login-card { width: 380px; background: #fff; border-radius: 14px; padding: 32px; box-shadow: 0 12px 40px rgba(0,0,0,.2); }
+.login-card h1 { font-size: 22px; margin: 0 0 6px; text-align: center; }
+.login-card .sub { text-align: center; color: #8492a6; font-size: 13px; margin-bottom: 24px; }
+.tip { color: #8492a6; font-size: 12px; line-height: 1.7; }
+.code-tag { cursor: pointer; font-family: Consolas, Monaco, monospace; letter-spacing: .5px; }
+
+/* ===== 横屏大屏显示模式（1920×1080 / 2560×1279）=====
+   触发条件：视口宽 >=1600px 且高 >=900px。整体放大字号/卡片/图表/表格，
+   保持左右分栏，减少下方空白，让内容铺满屏幕。 */
+@media (min-width: 1600px) and (min-height: 900px) {
+  :root {
+    --chart-h: 500px;
+    --chart-h-sm: 480px;
+    --table-max-h: 720px;
+    /* 分类/渠道两表并排：各占约 620px 高 */
+    --dual-table-h: 620px;
+    --card-pad: 24px;
+    --card-gap: 20px;
+    --title-size: 22px;
+    --stat-value: 36px;
+    --stat-label: 16px;
+    --main-pad: 22px 26px;
+    --cell-font: 16px;
+  }
+  .el-main.main { padding: var(--main-pad); }
+  .el-table .cell { font-size: var(--cell-font); }
+  .el-table th.el-table__cell { font-size: var(--cell-font); }
+  .el-table__cell { padding: 12px 0; }
+  .filter-bar { gap: var(--ctrl-gap); margin-bottom: 18px; }
+  .tip { font-size: 14px; }
+  .el-pagination .el-pager li, .el-pagination button { font-size: 15px; }
+  .el-button, .el-input__inner, .el-select,
+  .el-select__wrapper, .el-select__placeholder,
+  .el-select__selected-item, .el-select__input,
+  .el-select-dropdown__item,
+  .el-date-editor .el-input__inner { font-size: 15px; }
+}
+
+/* ===== 1080×1920 竖屏显示模式（备用）=====
+   视口高 >=1500px 且宽 <=1280px 时：左右分栏改上下堆叠。 */
+@media (min-width: 900px) and (max-width: 1280px) and (min-height: 1500px) {
+  :root {
+    --chart-h: 460px;
+    --chart-h-sm: 400px;
+    --table-max-h: 1120px;
+    --dual-table-h: 620px;
+    --card-pad: 24px;
+    --card-gap: 20px;
+    --title-size: 22px;
+    --stat-value: 38px;
+    --stat-label: 16px;
+    --main-pad: 24px 28px;
+    --cell-font: 15px;
+  }
+  .el-col-6 { max-width: 50%; flex: 0 0 50%; }
+  .el-col-10, .el-col-12, .el-col-14 { max-width: 100%; flex: 0 0 100%; }
+  .el-main.main { padding: var(--main-pad); }
+  .el-table .cell { font-size: var(--cell-font); }
+  .el-table th.el-table__cell { font-size: var(--cell-font); }
+  .filter-bar { gap: var(--ctrl-gap); margin-bottom: 20px; }
+  .tip { font-size: 15px; }
+  .el-pagination .el-pager li, .el-pagination button { font-size: 15px; }
+  .el-row + .el-row, .page-card + .page-card { margin-top: 0; }
+}
+
+/* ===== 页面内容自适应铺满内容区 =====
+   页面根加 .fill-page：整页 flex 铺满；同一行内卡片等高拉伸；
+   表格/图表填充卡片剩余高度，消除长短不一的下方空白。 */
+.fill-page { display: flex; flex-direction: column; height: 100%; min-height: 0; }
+.fill-page > .page-card,
+.fill-page > .filter-bar,
+.fill-page > .el-row { flex-shrink: 0; }
+/* 行铺满：同排卡片等高 */
+.fill-page > .fill-row { flex: 1 1 auto; min-height: 0; align-items: stretch; }
+.fill-page .fill-row > .el-col { display: flex; flex-direction: column; height: 100%; min-height: 0; }
+.fill-page .fill-row > .el-col > .page-card { flex: 1 1 auto; display: flex; flex-direction: column; min-height: 0; }
+/* 卡片内标题/筛选/说明固定，剩余由 .table-fill / .chart-fill 吸收 */
+.fill-page .page-card > .page-title,
+.fill-page .page-card > .filter-bar,
+.fill-page .page-card > .tip { flex-shrink: 0; }
+.table-fill { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
+.table-fill > .el-table { flex: 1 1 auto; min-height: 0; }
+.chart-fill { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
+.chart-fill > .chart-box { flex: 1 1 auto; min-height: 0; height: auto !important; }
+/* 上下两张卡片各占一半：菜单设计页 */
+.fill-half { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; }
+.fill-half > .page-card { flex: 1 1 auto; display: flex; flex-direction: column; min-height: 0; }
+.fill-half + .fill-half > .page-card { margin-top: var(--card-gap); }
+/* 最后一块卡片保留与其他页面一致的下边距，避免底部空白不齐平 */
+.fill-half:last-child > .page-card { margin-bottom: var(--card-gap); }
+
+/* ===== 消费分析：建议两列并排，省出的高度留给底部两个饼图 ===== */
+.tips-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 16px; }
+.tips-grid .el-alert { margin: 0; }
+@media (max-width: 900px) { .tips-grid { grid-template-columns: 1fr; } }
+
+/* ===== 卡片内 el-tabs 铺满：账单分类的支出/收入两个页签 ===== */
+.fill-page .page-card > .el-tabs { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
+.fill-page .page-card > .el-tabs > .el-tabs__header { flex-shrink: 0; margin-bottom: 12px; }
+.fill-page .page-card > .el-tabs > .el-tabs__content { flex: 1 1 auto; min-height: 0; overflow: hidden; }
+.fill-page .page-card > .el-tabs > .el-tabs__content > .el-tab-pane { height: 100%; min-height: 0; display: flex; flex-direction: column; }
+.fill-page .page-card > .el-tabs > .el-tabs__content > .el-tab-pane > .table-fill { flex: 1 1 auto; min-height: 0; }
+/* ===== 菜单设计页「角色授权」：只读页面 / 可操作页面两组表格上下铺满 ===== */
+/* 表格按内容自然高度展示；内容超出卡片时整体滚动，保证所有菜单行都能看到、不被裁掉 */
+.fill-page .page-card > .grant-groups { flex: 1 1 auto; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; padding-right: 4px; }
+.grant-group { flex: 0 0 auto; display: flex; flex-direction: column; }
+.grant-group .table-fill { flex: 0 0 auto; }
+.grant-group .el-table { flex: 0 0 auto; }
+.grant-group-title { flex-shrink: 0; font-weight: 600; margin-bottom: 8px; }
+.grant-group-title span { font-weight: 400; color: #8492a6; font-size: 12px; margin-left: 6px; }
+
+/* ===== 账单管理：每行单元格不换行，超长内容省略号 + 悬停提示 ===== */
+.bill-table-wrap .el-table .cell { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bill-table-wrap .el-table th .cell { white-space: nowrap; }
+/* 操作列按钮不被省略号截断 */
+.bill-table-wrap .el-table .op-cell .cell { overflow: visible; text-overflow: clip; }
+.bill-table-wrap .el-table .op-cell .cell .el-button { margin-left: 4px; }
+.bill-table-wrap .el-table .op-cell .cell .el-button:first-child { margin-left: 0; }
+/* 账单归档页签：批量操作条固定高度，表格吸收剩余 */
+.fill-page .page-card > .bill-tabs > .el-tabs__content > .el-tab-pane > .batch-bar { flex-shrink: 0; display: flex; align-items: center; gap: 10px; margin-bottom: 10px; padding: 6px 10px; background: #f5f7fa; border-radius: 4px; }
+/* 账号授权 / 人员管理：批量条与筛选栏统一间距，文字与按钮不再挤在一起 */
+.fill-page .page-card > .batch-bar { flex-shrink: 0; display: flex; align-items: center; gap: var(--ctrl-gap); margin-bottom: 12px; padding: 8px 12px; background: #f5f7fa; border-radius: 4px; }
+.batch-tip { color: #8492a6; font-size: 13px; }
+.tab-badge { margin-left: 4px; vertical-align: middle; }
+.tab-badge .el-badge__content { background: #909399; }
+/* ===== 账号授权 / 人员管理：操作列按钮全部显示，不省略不换行 ===== */
+.el-table .op-cell .cell { white-space: nowrap; overflow: visible; text-overflow: clip; }
+.el-table .op-cell .cell .el-button { margin-left: 4px; }
+.el-table .op-cell .cell .el-button:first-child { margin-left: 0; }
