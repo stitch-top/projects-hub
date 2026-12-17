@@ -87,7 +87,7 @@ npm install
 npm run dev
 ```
 
-浏览器打开 **http://127.0.0.1:41770**，用 `admin` / `admin@2026.com` 登录。
+浏览器打开 <http://127.0.0.1:41770>，用 `admin` / `admin@2026.com` 登录。
 
 **⑤ 日常启停**：双击 `start-platform.bat` / `stop-platform.bat`。  
 脚本按自身目录定位，`resolve-paths.ps1` 会从当前 PATH + 注册表持久 PATH 自动找 `python` / `npm.cmd`（任意盘符、不受双击旧 PATH 影响）。  
