@@ -14,38 +14,38 @@
         <span class="batch-tip">已选 {{ selected.length }} 人</span>
         <el-button type="danger" plain :disabled="!selected.length" :loading="deleting" @click="batchRemove">批量删除</el-button>
       </div>
-      <div class="table-fill"><el-table ref="tableRef" :data="rows" row-key="id" size="small" border height="100%" v-loading="loading"
+      <div class="flat-groups" ref="flatRef"><el-table ref="tableRef" :data="rows" row-key="id" size="small" border v-loading="loading"
         @selection-change="v => selected = v">
         <el-table-column v-if="canRemove" type="selection" width="44" />
-        <el-table-column prop="real_name" label="姓名" min-width="90" show-overflow-tooltip>
+        <el-table-column prop="real_name" label="姓名" min-width="80" show-overflow-tooltip>
           <template #default="{ row }">{{ row.real_name || '-' }}</template>
         </el-table-column>
-        <el-table-column prop="username" label="账号" min-width="115" show-overflow-tooltip />
-        <el-table-column label="性别" min-width="60" align="center">
+        <el-table-column prop="username" label="账号" min-width="90" show-overflow-tooltip />
+        <el-table-column label="性别" min-width="55" align="center">
           <template #default="{ row }">{{ row.gender_display || '-' }}</template>
         </el-table-column>
-        <el-table-column label="出生日期" min-width="110" align="center">
+        <el-table-column label="出生日期" min-width="95" align="center">
           <template #default="{ row }">{{ row.birth_date || '-' }}</template>
         </el-table-column>
-        <el-table-column label="民族" min-width="60" align="center">
+        <el-table-column label="民族" min-width="50" align="center">
           <template #default="{ row }">{{ row.ethnicity || '-' }}</template>
         </el-table-column>
-        <el-table-column label="毕业院校" min-width="135" show-overflow-tooltip>
+        <el-table-column label="毕业院校" min-width="105" show-overflow-tooltip>
           <template #default="{ row }">{{ row.school || '-' }}</template>
         </el-table-column>
-        <el-table-column label="主修专业" min-width="135" show-overflow-tooltip>
+        <el-table-column label="主修专业" min-width="105" show-overflow-tooltip>
           <template #default="{ row }">{{ row.major || '-' }}</template>
         </el-table-column>
-        <el-table-column label="教育程度" min-width="90" align="center">
+        <el-table-column label="教育程度" min-width="75" align="center">
           <template #default="{ row }">{{ row.education_display || '-' }}</template>
         </el-table-column>
-        <el-table-column label="电子邮箱" min-width="175" show-overflow-tooltip>
+        <el-table-column label="电子邮箱" min-width="130" show-overflow-tooltip>
           <template #default="{ row }">{{ row.email || '-' }}</template>
         </el-table-column>
-        <el-table-column label="电话" min-width="125">
+        <el-table-column label="电话" min-width="105">
           <template #default="{ row }">{{ row.phone || '-' }}</template>
         </el-table-column>
-        <el-table-column label="状态" min-width="80" align="center">
+        <el-table-column label="状态" min-width="70" align="center">
           <template #default="{ row }"><el-tag :type="row.is_active?'success':'danger'" size="small">{{ row.is_active?'启用':'停用' }}</el-tag></template>
         </el-table-column>
         <el-table-column label="操作" width="110" fixed="right" align="center" class-name="op-cell">
@@ -143,11 +143,12 @@
 </template>
 
 <script setup>
-import { ref, reactive, computed, onMounted, nextTick } from 'vue'
+import { ref, reactive, computed, onMounted, onUnmounted, nextTick } from 'vue'
 import { useRoute } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { api } from '../api'
 import { useUserStore } from '../stores/user'
+import { fitRows, watchFitRows } from '../utils/fitRows'
 
 const store = useUserStore()
 const route = useRoute()
@@ -165,6 +166,7 @@ const saving = ref(false)
 const deleting = ref(false)
 const selected = ref([])
 const tableRef = ref(null)
+const flatRef = ref(null)
 function clearSelection() { tableRef.value?.clearSelection(); selected.value = [] }
 const roleOptions = ref([])
 const genderOptions = [
@@ -204,6 +206,7 @@ async function load() {
   try {
     rows.value = await api.persons({ search: keyword.value || undefined })
   } finally { loading.value = false }
+  await fitRows(flatRef)
 }
 
 function resetFilter() {
@@ -308,8 +311,11 @@ async function copyCode(code) {
   } catch (e) { ElMessage.warning('复制失败，请手动选中激活码复制') }
 }
 
+let unbindFit = null
 onMounted(async () => {
   roleOptions.value = await api.roles()
-  load()
+  await load()
+  unbindFit = watchFitRows(() => fitRows(flatRef))
 })
+onUnmounted(() => unbindFit && unbindFit())
 </script>

@@ -32,21 +32,21 @@
             <el-button type="warning" plain :disabled="!selected.length || !canUpdate" @click="batchArchive(true)">批量归档</el-button>
             <el-button type="danger" plain :disabled="!selected.length || !canRemove" @click="batchRemove">批量删除</el-button>
           </div>
-          <div class="table-fill bill-table-wrap"><el-table ref="activeTableRef" :data="rows" row-key="id" size="small" border height="100%" v-loading="loading"
+          <div class="flat-groups bill-table-wrap" ref="activeFlatRef"><el-table ref="activeTableRef" :data="rows" row-key="id" size="small" border v-loading="loading"
             @selection-change="v => selected = v">
             <el-table-column type="selection" width="44" reserve-selection v-if="canUpdate || canRemove" />
-            <el-table-column prop="bill_date" label="日期" min-width="150" />
-            <el-table-column prop="type" label="类型" min-width="150">
+            <el-table-column prop="bill_date" label="日期" min-width="110" />
+            <el-table-column prop="type" label="类型" min-width="75">
               <template #default="{ row }"><el-tag :type="row.type==='income'?'danger':'success'" size="small">{{ row.type==='income'?'收入':'支出' }}</el-tag></template>
             </el-table-column>
-            <el-table-column prop="parent_name" label="一级分类" min-width="150" show-overflow-tooltip />
-            <el-table-column prop="category_name" label="分类" min-width="150" show-overflow-tooltip />
-            <el-table-column prop="channel_name" label="渠道" min-width="150" show-overflow-tooltip />
-            <el-table-column prop="amount" label="金额" min-width="150" class-name="money">
+            <el-table-column prop="parent_name" label="一级分类" min-width="100" show-overflow-tooltip />
+            <el-table-column prop="category_name" label="分类" min-width="100" show-overflow-tooltip />
+            <el-table-column prop="channel_name" label="渠道" min-width="90" show-overflow-tooltip />
+            <el-table-column prop="amount" label="金额" min-width="100" class-name="money">
               <template #default="{ row }"><b>{{ Number(row.amount).toFixed(2) }}</b></template>
             </el-table-column>
-            <el-table-column prop="note" label="备注" min-width="200" show-overflow-tooltip />
-            <el-table-column prop="owner_name" label="归属账号" min-width="150" v-if="isAdmin" />
+            <el-table-column prop="note" label="备注" min-width="130" show-overflow-tooltip />
+            <el-table-column prop="owner_name" label="归属账号" min-width="100" v-if="isAdmin" />
             <el-table-column label="操作" width="170" fixed="right" class-name="op-cell" v-if="canUpdate || canRemove">
               <template #default="{ row }">
                 <el-button link type="primary" v-if="canUpdate" @click="openEdit(row)">编辑</el-button>
@@ -64,22 +64,22 @@
             <el-button type="success" plain :disabled="!selected.length" @click="batchArchive(false)">批量还原</el-button>
             <span class="batch-tip">归档账单只读，仅可查看或还原</span>
           </div>
-          <div class="table-fill bill-table-wrap"><el-table ref="archivedTableRef" :data="rows" row-key="id" size="small" border height="100%" v-loading="loading"
+          <div class="flat-groups bill-table-wrap" ref="archivedFlatRef"><el-table ref="archivedTableRef" :data="rows" row-key="id" size="small" border v-loading="loading"
             @selection-change="v => selected = v">
             <el-table-column type="selection" width="44" reserve-selection v-if="canUpdate" />
-            <el-table-column prop="bill_date" label="日期" min-width="150" />
-            <el-table-column prop="type" label="类型" min-width="150">
+            <el-table-column prop="bill_date" label="日期" min-width="110" />
+            <el-table-column prop="type" label="类型" min-width="75">
               <template #default="{ row }"><el-tag :type="row.type==='income'?'danger':'success'" size="small">{{ row.type==='income'?'收入':'支出' }}</el-tag></template>
             </el-table-column>
-            <el-table-column prop="parent_name" label="一级分类" min-width="150" show-overflow-tooltip />
-            <el-table-column prop="category_name" label="分类" min-width="150" show-overflow-tooltip />
-            <el-table-column prop="channel_name" label="渠道" min-width="150" show-overflow-tooltip />
-            <el-table-column prop="amount" label="金额" min-width="150" class-name="money">
+            <el-table-column prop="parent_name" label="一级分类" min-width="100" show-overflow-tooltip />
+            <el-table-column prop="category_name" label="分类" min-width="100" show-overflow-tooltip />
+            <el-table-column prop="channel_name" label="渠道" min-width="90" show-overflow-tooltip />
+            <el-table-column prop="amount" label="金额" min-width="100" class-name="money">
               <template #default="{ row }"><b>{{ Number(row.amount).toFixed(2) }}</b></template>
             </el-table-column>
-            <el-table-column prop="note" label="备注" min-width="200" show-overflow-tooltip />
-            <el-table-column prop="owner_name" label="归属账号" min-width="150" v-if="isAdmin" />
-            <el-table-column label="归档时间" min-width="160">
+            <el-table-column prop="note" label="备注" min-width="130" show-overflow-tooltip />
+            <el-table-column prop="owner_name" label="归属账号" min-width="100" v-if="isAdmin" />
+            <el-table-column label="归档时间" min-width="130">
               <template #default="{ row }">{{ row.archived_at ? row.archived_at.replace('T',' ').slice(0,16) : '' }}</template>
             </el-table-column>
             <el-table-column label="操作" width="170" fixed="right" class-name="op-cell">
@@ -128,11 +128,12 @@
 </template>
 
 <script setup>
-import { ref, reactive, computed, onMounted, nextTick } from 'vue'
+import { ref, reactive, computed, onMounted, onUnmounted, nextTick } from 'vue'
 import { useRoute } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { api, downloadExcel } from '../api'
 import { useUserStore } from '../stores/user'
+import { fitRows, watchFitRows } from '../utils/fitRows'
 
 const store = useUserStore()
 const route = useRoute()
@@ -148,6 +149,7 @@ const page = ref(1), pageSize = ref(20)
 const activeTab = ref('active')
 const selected = ref([])
 const activeTableRef = ref(null), archivedTableRef = ref(null)
+const activeFlatRef = ref(null), archivedFlatRef = ref(null)
 function clearSelection() {
   activeTableRef.value?.clearSelection()
   archivedTableRef.value?.clearSelection()
@@ -179,6 +181,7 @@ async function load() {
     if (!isArchivedTab.value) activeTotal.value = res.count
     else archivedTotal.value = res.count
   } finally { loading.value = false }
+  await fitRows(isArchivedTab.value ? archivedFlatRef : activeFlatRef)
 }
 async function loadTotals() {
   const base = { page: 1, page_size: 1, ...filters }
@@ -290,5 +293,11 @@ async function batchRemove() {
   clearSelection(); load(); loadTotals()
 }
 
-onMounted(() => { loadMeta(); load(); loadTotals(); loadYears() })
+let unbindFit = null
+onMounted(async () => {
+  loadMeta(); loadTotals(); loadYears()
+  await load()
+  unbindFit = watchFitRows(() => fitRows(() => isArchivedTab.value ? archivedFlatRef : activeFlatRef))
+})
+onUnmounted(() => unbindFit && unbindFit())
 </script>

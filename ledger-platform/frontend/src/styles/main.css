@@ -173,3 +173,9 @@ body {
 .el-table .op-cell .cell { white-space: nowrap; overflow: visible; text-overflow: clip; }
 .el-table .op-cell .cell .el-button { margin-left: 4px; }
 .el-table .op-cell .cell .el-button:first-child { margin-left: 0; }
+
+/* ===== 平铺方案（账单管理 / 账单分类 / 人员管理）：与角色授权页一致 =====
+   表格按内容自然高度展示，外层容器整体滚动，行高由 fitRows() 自适应铺满，
+   保证所有行可见、不被裁切、无表格内部底部滑动条。 */
+.fill-page .flat-groups { flex: 1 1 auto; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; padding-right: 4px; }
+.flat-groups > .el-table { flex: 0 0 auto; }

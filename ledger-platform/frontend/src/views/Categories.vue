@@ -1,7 +1,7 @@
 <template>
   <div class="fill-page">
     <el-row :gutter="16" class="fill-row">
-      <el-col :span="14">
+      <el-col :span="13">
         <div class="page-card">
           <h3 class="page-title">账单分类</h3>
           <div class="filter-bar">
@@ -11,9 +11,9 @@
             <el-button type="success" plain :disabled="!canBatchEnableCat" @click="batchToggleCat(true)">批量启用</el-button>
           </div>
           <p class="tip">支出与收入分开管理，各自独立排序。每行均可勾选、编辑与禁用；禁用后不再出现在新增账单的选项中，已有账单与历史统计均完整保留。</p>
-          <el-tabs v-model="activeCatType" class="cat-tabs">
+          <el-tabs v-model="activeCatType" class="cat-tabs" @tab-change="fitAllTables">
             <el-tab-pane label="支出分类" name="expense">
-              <div class="table-fill"><el-table :data="expenseCats" size="small" border height="100%" @selection-change="v => selExpenseCats = v" :row-class-name="rowClass">
+              <div class="flat-groups" ref="expenseFlatRef"><el-table :data="expenseCats" size="small" border @selection-change="v => selExpenseCats = v" :row-class-name="rowClass">
                 <el-table-column type="selection" width="42" :selectable="canOperate" />
                 <el-table-column prop="name" label="分类" />
                 <el-table-column prop="parent" label="一级分类" />
@@ -35,7 +35,7 @@
               </el-table></div>
             </el-tab-pane>
             <el-tab-pane label="收入分类" name="income">
-              <div class="table-fill"><el-table :data="incomeCats" size="small" border height="100%" @selection-change="v => selIncomeCats = v" :row-class-name="rowClass">
+              <div class="flat-groups" ref="incomeFlatRef"><el-table :data="incomeCats" size="small" border @selection-change="v => selIncomeCats = v" :row-class-name="rowClass">
                 <el-table-column type="selection" width="42" :selectable="canOperate" />
                 <el-table-column prop="name" label="分类" />
                 <el-table-column prop="parent" label="一级分类" />
@@ -59,7 +59,7 @@
           </el-tabs>
         </div>
       </el-col>
-      <el-col :span="10">
+      <el-col :span="11">
         <div class="page-card">
           <h3 class="page-title">交易渠道</h3>
           <div class="filter-bar">
@@ -69,15 +69,15 @@
             <el-button type="success" plain :disabled="!canBatchEnableCh" @click="batchToggleCh(true)">批量启用</el-button>
           </div>
           <p class="tip">每行均可勾选、编辑与禁用。禁用后不再出现在新增账单的选项中；已有账单的渠道名称与历史统计均完整保留，可随时重新启用。</p>
-          <div class="table-fill"><el-table :data="visibleChannels" size="small" border height="100%" @selection-change="v => selChs = v" :row-class-name="rowClass">
+          <div class="flat-groups" ref="channelFlatRef"><el-table :data="visibleChannels" size="small" border @selection-change="v => selChs = v" :row-class-name="rowClass">
             <el-table-column type="selection" width="42" :selectable="canOperate" />
-            <el-table-column prop="name" label="渠道名称" />
-            <el-table-column prop="sort_order" label="排序" width="70" />
-            <el-table-column prop="owner_name" label="归属" width="100" />
-            <el-table-column label="状态" width="86">
+            <el-table-column prop="name" label="渠道名称" min-width="80" />
+            <el-table-column prop="sort_order" label="排序" width="60" />
+            <el-table-column prop="owner_name" label="归属" width="80" />
+            <el-table-column label="状态" width="76">
               <template #default="{ row }"><el-tag :type="row.is_active?'success':'info'" size="small">{{ row.is_active?'启用':'已禁用' }}</el-tag></template>
             </el-table-column>
-            <el-table-column label="操作" width="130">
+            <el-table-column label="操作" width="118">
               <template #default="{ row }">
                 <template v-if="canOperate(row)">
                   <el-button link type="primary" @click="editCh(row)">编辑</el-button>
@@ -118,16 +118,23 @@
 </template>
 
 <script setup>
-import { ref, reactive, computed, onMounted, nextTick } from 'vue'
+import { ref, reactive, computed, onMounted, onUnmounted, nextTick } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { api } from '../api'
 import { useUserStore } from '../stores/user'
+import { fitRows, watchFitRows } from '../utils/fitRows'
 
 const store = useUserStore()
 const isAdmin = computed(() => store.isAdmin)
 
 const categories = ref([]), channels = ref([])
 const activeCatType = ref('expense')
+const expenseFlatRef = ref(null), incomeFlatRef = ref(null), channelFlatRef = ref(null)
+function fitAllTables() {
+  return Promise.all([
+    fitRows(expenseFlatRef), fitRows(incomeFlatRef), fitRows(channelFlatRef),
+  ])
+}
 const showDisabled = ref(false), showDisabledCh = ref(false)
 // 支出/收入两个页签各自维护选中项，避免跨页签误操作
 const selExpenseCats = ref([]), selIncomeCats = ref([]), selChs = ref([])
@@ -147,6 +154,7 @@ const canBatchEnableCh = computed(() => selChs.value.some(r => !r.is_active))
 async function load() {
   categories.value = await api.categories()
   channels.value = await api.channels()
+  await fitAllTables()
 }
 
 const catDialog = ref(false), catEditing = ref(false)
@@ -213,7 +221,12 @@ async function batchToggleCh(active) {
   ElMessage.success(`已${active ? '启用' : '禁用'} ${ids.length} 项`); selChs.value = []; load()
 }
 
-onMounted(load)
+let unbindFit = null
+onMounted(async () => {
+  await load()
+  unbindFit = watchFitRows(fitAllTables)
+})
+onUnmounted(() => unbindFit && unbindFit())
 </script>
 
 <style scoped>
