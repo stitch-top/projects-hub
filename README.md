@@ -19,6 +19,33 @@
 |---|---|---|---|
 | 记账平台 | 多账号记账，账单隔离 + 统计 + 授权 | Django 4.2 · Vue 3 · MySQL | [README](ledger-platform/README.md) |
 
+## 界面预览
+
+以记账平台为例，首页概览、账单明细与查询统计：
+
+| 首页概览 | 账单管理 |
+|:---:|:---:|
+| ![首页概览](docs/screenshots/02-dashboard.png) | ![账单管理](docs/screenshots/03-bills.png) |
+
+![查询统计](docs/screenshots/05-stats-query.png)
+
+<details>
+<summary>更多页面（消费分析 / 每月汇总 / 账单分类 / 人员管理 / 角色授权 / 登录）</summary>
+
+| 消费分析 | 每月汇总 |
+|:---:|:---:|
+| ![消费分析](docs/screenshots/04-analysis.png) | ![每月汇总](docs/screenshots/06-stats-monthly.png) |
+
+| 账单分类 | 人员管理 |
+|:---:|:---:|
+| ![账单分类](docs/screenshots/07-categories.png) | ![人员管理](docs/screenshots/08-persons.png) |
+
+| 角色授权 | 登录 |
+|:---:|:---:|
+| ![角色授权](docs/screenshots/09-role-grants.png) | ![登录](docs/screenshots/01-login.png) |
+
+</details>
+
 ## 快速开始
 
 ```bash
@@ -32,6 +59,7 @@ cd projects-hub/ledger-platform
 
 ```
 projects-hub/
+├── docs/screenshots/      # 界面预览截图
 ├── ledger-platform/       # 记账平台（自带 README）
 │   ├── backend/           # Django 后端
 │   ├── frontend/          # Vue 3 前端
